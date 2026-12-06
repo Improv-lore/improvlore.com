@@ -63,6 +63,17 @@ const formats = [
       "We walk through the basics of finding a beat, building simple rhymes, and shaping a chorus you can come back to. Less about hitting the right note, more about jumping in and letting the music carry you. No stage, no audience, just play.",
   },
   {
+    slug: "make-friends-with-play",
+    short: "play",
+    title: "Make Friends with Play",
+    type: "jam",
+    feedMatch: "make friends with play",
+    // No local poster yet; catalog.js falls back to the feed's image_url.
+    badges: ["off-stage", "No experience needed"],
+    blurb:
+      "A whimsical, after-work playground for adults. Shake off the workday and connect with strangers through collaborative, low-stakes theatre games.",
+  },
+  {
     slug: "the-silliest-show-tonight",
     short: "silliest",
     title: "The Silliest Show Tonight",
