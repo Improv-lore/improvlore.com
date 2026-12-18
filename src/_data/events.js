@@ -8,18 +8,29 @@ const PRIMARY = "https://improvlore.com/api/improvlore.json";
 const FALLBACK =
   "https://github.com/heresmohit/UC-ingest/releases/download/events-latest/improvlore.json";
 
+let cachedRawPromise = null;
+let cachedRawAt = 0;
+
 async function getRawEvents() {
-  let list = [];
-  try {
-    list = await eleventyFetch(PRIMARY, { duration: "0s", type: "json" });
-  } catch {
-    try {
-      list = await eleventyFetch(FALLBACK, { duration: "5m", type: "json" });
-    } catch {
-      list = [];
-    }
+  const now = Date.now();
+  if (cachedRawPromise && now - cachedRawAt < 5000) {
+    return cachedRawPromise;
   }
-  return list;
+  cachedRawAt = now;
+  cachedRawPromise = (async () => {
+    let list = [];
+    try {
+      list = await eleventyFetch(PRIMARY, { duration: "0s", type: "json" });
+    } catch {
+      try {
+        list = await eleventyFetch(FALLBACK, { duration: "5m", type: "json" });
+      } catch {
+        list = [];
+      }
+    }
+    return list;
+  })();
+  return cachedRawPromise;
 }
 
 async function getEvents() {

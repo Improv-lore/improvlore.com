@@ -31,7 +31,8 @@ pageStyles:
   thumpnUrl: fmt.thumpnUrl,
   districtUrl: fmt.districtUrl,
   notify: not fmt.hasUpcoming,
-  learnMore: fmt.next.learn_more
+  learnMore: fmt.next.learn_more,
+  qrMeta: filters.qrMetaForFormat(fmt)
 } %}
 
 {% include "event-detail.njk" %}

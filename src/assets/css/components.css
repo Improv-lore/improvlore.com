@@ -1358,3 +1358,141 @@ a.event-venue-link:hover {
   }
 }
 
+/* -------------------------------------------------
+   EVENT QR TRIGGER & MODAL DIALOG
+------------------------------------------------- */
+
+.event-qr-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  color: var(--text-faint);
+  opacity: 0.72;
+  background: none;
+  border: none;
+  box-shadow: none;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.event-card .event-qr-btn {
+  margin-left: auto;
+}
+
+.event-qr-btn:hover {
+  color: var(--ink);
+  opacity: 1;
+}
+
+.event-qr-btn-icon {
+  display: block;
+}
+
+dialog.event-qr-dialog {
+  width: min(360px, calc(100vw - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  margin: auto;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 6px 6px 0 var(--accent, var(--ink));
+  overflow: auto;
+}
+
+dialog.event-qr-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.event-qr-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(26, 26, 26, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.event-qr-dialog-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1.1rem 1.2rem 1.25rem;
+}
+
+.event-qr-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  margin-bottom: 0.9rem;
+  text-align: left;
+}
+
+.event-qr-title {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.event-qr-close-form {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.event-qr-close {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  font-family: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.event-qr-svg-box {
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 1;
+  padding: 0.6rem;
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  line-height: 0;
+}
+
+.event-qr-svg-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.event-qr-url {
+  margin-top: 0.75rem;
+  max-width: 100%;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  word-break: break-all;
+}
+
+.event-qr-url:hover {
+  color: var(--ink);
+}
+
+

@@ -23,6 +23,7 @@
     badges      optional list of free-text keyword strings, rendered as pills
                 under the title (catalog only).
 #}
+{% from "qr-button.njk" import qrButton %}
 <div class="events-root event-detail-root">
 
   {# Back link sits outside the card, between the nav and the article. Returns
@@ -117,6 +118,9 @@
             <a class="btn btn-primary" href="/marathon/">See Marathon Recap</a>
           {% endif %}
         {% endif %}
+        {% if d.qrMeta %}
+          {{ qrButton(d.qrMeta.key, d.title) }}
+        {% endif %}
       </div>
       </div>{# /event-detail-facts #}
 
@@ -195,6 +199,11 @@
   {% endif %}
 
 </div>
+
+{% if d.qrMeta %}
+  {% set qrItems = [d.qrMeta] %}
+  {% include "event-qr-dialog.njk" %}
+{% endif %}
 
 <script>
   // Event-page back link: if you arrived from within the site, go back to the

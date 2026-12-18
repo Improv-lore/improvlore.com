@@ -1,6 +1,7 @@
 import { matchFormat } from "./formats.js";
 import { eventSlug, shortText, cardText } from "./slug.js";
 import social from "./social.js";
+import site from "./site.js";
 
 const IST = { timeZone: "Asia/Kolkata" };
 
@@ -425,5 +426,63 @@ export default {
     }
 
     return rows;
+  },
+
+  // `/t` direct-purchase QR metadata for a catalog format.
+  qrMetaForFormat(fmt = {}) {
+    const ticketPath = fmt.short
+      ? `/${fmt.short}/t`
+      : `${this.formatPermalink(fmt).replace(/\/+$/, "")}/t`;
+    return {
+      key: fmt.slug,
+      title: fmt.title,
+      type: fmt.type || "show",
+      ticketUrl: site.absUrl(ticketPath),
+    };
+  },
+
+  // `/t` direct-purchase QR metadata for a feed event.
+  // Format-backed events reuse the format's short link when available.
+  qrMetaForEvent(ev = {}) {
+    const fmt = matchFormat(ev.title || "");
+    if (fmt) return this.qrMetaForFormat(fmt);
+    const slug = this.eventSlug(ev);
+    const permalink = this.eventPermalink(ev);
+    return {
+      key: slug,
+      title: this.workshopName(ev.title || ""),
+      type: this.eventType(ev.title, ev.tags),
+      ticketUrl: site.absUrl(`${permalink.replace(/\/+$/, "")}/t`),
+    };
+  },
+
+  // Deduplicated QR metadata list for all upcoming events on `/events/`.
+  qrItemsForBuckets(buckets = []) {
+    const seen = new Set();
+    const items = [];
+    for (const b of buckets || []) {
+      for (const ev of b.events || []) {
+        const meta = this.qrMetaForEvent(ev);
+        if (!seen.has(meta.key)) {
+          seen.add(meta.key);
+          items.push(meta);
+        }
+      }
+    }
+    return items;
+  },
+
+  // Serializes an array of QR metadata items paired with pre-rendered SVGs
+  // into a <script type="application/json"> safe payload.
+  eventQrJson(items = [], svgMap = {}) {
+    const out = {};
+    for (const item of items || []) {
+      if (!item || !item.key || out[item.key]) continue;
+      out[item.key] = {
+        ...item,
+        ticketSvg: svgMap[item.ticketUrl] || "",
+      };
+    }
+    return JSON.stringify(out).replace(/</g, "\\u003c");
   },
 };

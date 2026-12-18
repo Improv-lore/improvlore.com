@@ -5,6 +5,7 @@ permalink: /events/index.html
 showCustomEvents: false
 ---
 {% from "badges.njk" import posterBadges %}
+{% from "qr-button.njk" import qrButton %}
 
 <div class="events-root">
 
@@ -105,6 +106,7 @@ showCustomEvents: false
             {% elif ev.isMarathon %}
               <a class="btn btn-primary" href="/marathon/">See Recap</a>
             {% endif %}
+            {{ qrButton(filters.qrMetaForEvent(ev).key, filters.workshopName(ev.title)) }}
             <a class="btn btn-ghost event-learn-more" href="{{ filters.eventPermalink(ev) }}" aria-label="Learn more about {{ filters.workshopName(ev.title) }}"><span aria-hidden="true">→</span></a>
           </div>
         </div>
@@ -171,6 +173,11 @@ showCustomEvents: false
   </section>
 
 </div>
+
+{% if buckets | length > 0 %}
+  {% set qrItems = filters.qrItemsForBuckets(buckets) %}
+  {% include "event-qr-dialog.njk" %}
+{% endif %}
 
 <script>
   // Keep the URL's ?type= in sync with the visible filter, using

@@ -22,7 +22,8 @@ pageStyles:
   isMarathon: ev.isMarathon,
   thumpnUrl: ev.thumpnUrl,
   districtUrl: ev.districtUrl,
-  learnMore: ev.learn_more
+  learnMore: ev.learn_more,
+  qrMeta: filters.qrMetaForEvent(ev)
 } %}
 
 {% include "event-detail.njk" %}

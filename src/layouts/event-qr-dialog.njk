@@ -1,0 +1,21 @@
+{#
+  Minimal `/t` QR modal for event listings (`/events/` and `/event/<slug>/`).
+  Requires `qrItems` array in scope when included:
+    {% include "event-qr-dialog.njk" %}
+#}
+<dialog id="event-qr-dialog" class="event-qr-dialog" closedby="any" aria-labelledby="event-qr-dialog-title">
+  <div class="event-qr-dialog-card">
+    <div class="event-qr-dialog-head">
+      <h1 id="event-qr-dialog-title" class="event-qr-title">Ticket QR</h1>
+      <form method="dialog" class="event-qr-close-form">
+        <button type="submit" class="event-qr-close" aria-label="Close QR dialog" autofocus>×</button>
+      </form>
+    </div>
+
+    <div class="event-qr-svg-box" data-qr-svg></div>
+    <a class="event-qr-url" data-qr-link href="/" target="_blank" rel="noopener"></a>
+  </div>
+</dialog>
+
+<script type="application/json" id="event-qr-data">{{ filters.eventQrJson(qrItems or [], eventQrSvgs) | safe }}</script>
+<script src="/assets/event-qr.js" defer></script>
