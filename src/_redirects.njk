@@ -30,10 +30,17 @@ eleventyExcludeFromCollections: true
 #
 # Short links for socials/flyers. Add a `short` field to a catalog entry
 # and it appears here automatically, always pointing at the canonical page.
+# Appending `/t` jumps straight to the active ticket/buy page (District,
+# Offlyn, etc.), falling back to the event page when nothing is scheduled.
 {% for fmt in catalog %}
 {%- if fmt.short %}
 /{{ fmt.short }} {{ filters.formatPermalink(fmt) }} 302
 {%- endif %}
+{%- endfor %}
+
+# Direct ticket redirects (`/t`) for every catalog format and feed event.
+{% for row in filters.ticketRedirects(catalog, events) %}
+{{ row.from }} {{ row.to }} 302
 {%- endfor %}
 
 # Feed's natural slug -> canonical catalog page, so shared full-title

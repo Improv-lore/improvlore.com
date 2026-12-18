@@ -343,5 +343,87 @@ export default {
       .replace(/\s*•\s*/g, "\n• ");
 
     return cleaned.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-  }
+  },
+
+  // Validates a ticket URL for redirects (ignores empty, "tba", or retired
+  // thumpn.com links), falling back to the event's own page when unscheduled.
+  ticketTarget(url, fallback = "/events/") {
+    if (typeof url === "string") {
+      const trimmed = url.trim();
+      if (
+        trimmed &&
+        !/^tba$/i.test(trimmed) &&
+        !trimmed.includes("thumpn.com") &&
+        (trimmed.startsWith("https://") || trimmed.startsWith("http://") || trimmed.startsWith("/"))
+      ) {
+        return trimmed;
+      }
+    }
+    return fallback;
+  },
+
+  // Direct ticket-link redirects (`/<short>/t` and `/event/<slug>/t`) for every
+  // catalog format and feed event. Upcoming occurrences take precedence over
+  // past ones when deduplicating source paths; unscheduled formats fall back
+  // to their canonical event page so the link never 404s.
+  ticketRedirects(catalog = [], events = []) {
+    const seen = new Set();
+    const rows = [];
+    const catalogBySlug = new Map(
+      (catalog || []).filter((c) => c && c.slug).map((c) => [c.slug, c])
+    );
+
+    const addWithSlash = (path, to) => {
+      if (!path || !to) return;
+      const clean = path.replace(/\/+$/, "");
+      for (const from of [clean, `${clean}/`]) {
+        if (!seen.has(from)) {
+          seen.add(from);
+          rows.push({ from, to });
+        }
+      }
+    };
+
+    for (const fmt of catalog || []) {
+      if (!fmt || !fmt.slug) continue;
+      const target = this.ticketTarget(fmt.ticketUrl, this.formatPermalink(fmt));
+      if (fmt.short) {
+        addWithSlash(`/${fmt.short}/t`, target);
+      }
+      addWithSlash(`/event/${fmt.slug}/t`, target);
+      if (fmt.slug === "theatresports") {
+        addWithSlash("/faceoff/t", target);
+      }
+    }
+
+    const now = Date.now();
+    const orderedEvents = [...(events || [])].sort((a, b) => {
+      const ta = new Date(a.event_starts_at).getTime();
+      const tb = new Date(b.event_starts_at).getTime();
+      const aUp = !isNaN(ta) && ta >= now ? 0 : 1;
+      const bUp = !isNaN(tb) && tb >= now ? 0 : 1;
+      if (aUp !== bUp) return aUp - bUp;
+      return (ta || 0) - (tb || 0);
+    });
+
+    for (const ev of orderedEvents) {
+      if (!ev || ev.permalink === "/marathon/") continue;
+      const fmt = matchFormat(ev.title || "");
+      const catalogEntry = fmt ? catalogBySlug.get(fmt.slug) : null;
+      const permalink = this.eventPermalink(ev);
+      const fallbackTarget =
+        (catalogEntry && this.ticketTarget(catalogEntry.ticketUrl, "")) || permalink;
+      const target = this.ticketTarget(ev.url, fallbackTarget);
+
+      addWithSlash(`/event/${this.eventSlug(ev)}/t`, target);
+      if (ev.slug) {
+        addWithSlash(`/event/${ev.slug}/t`, target);
+      }
+      if (ev.permalink && ev.permalink !== "/") {
+        addWithSlash(`${ev.permalink.replace(/\/+$/, "")}/t`, target);
+      }
+    }
+
+    return rows;
+  },
 };

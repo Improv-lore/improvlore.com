@@ -18,7 +18,7 @@ Custom events are managed in the ingest repo via its `custom.json`. To toggle th
 
 ## Short links
 
-Vanity short links live in `src/_redirects.njk` (built to a Cloudflare Pages `_redirects` file). Most are auto-generated from the catalog: add a `short` field to a format in `src/_data/formats.js` and `improvlore.com/<short>` starts pointing at its page. A few are hand-written for socials and one-off events.
+Vanity short links live in `src/_redirects.njk` (built to a Cloudflare Pages `_redirects` file). Most are auto-generated from the catalog: add a `short` field to a format in `src/_data/formats.js` and `improvlore.com/<short>` starts pointing at its page. Every event and short link also gets a `/t` redirect (`/<short>/t` and `/event/<slug>/t`) that jumps straight to its active ticket/buy URL (or falls back to the event page when nothing is scheduled). A few are hand-written for socials and one-off events.
 
 **Socials / pages**
 
